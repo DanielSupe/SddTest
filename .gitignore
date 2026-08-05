@@ -1,0 +1,22 @@
+node_modules/
+dist/
+build/
+.turbo/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Entorno: ningún archivo real entra al repositorio, solo las plantillas.
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Credenciales descargadas de proveedores externos (cuenta de servicio de Google, etc.).
+*.pem
+*-service-account*.json
+
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

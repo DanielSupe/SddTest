@@ -1,0 +1,13 @@
+node_modules
+dist
+build
+.turbo
+coverage
+pnpm-lock.yaml
+
+# Documentos con saltos de línea colocados a mano: reformatearlos solo genera ruido en el diff.
+openspec
+CLAUDE.md
+
+# Configuración de herramientas externas: no la mantenemos nosotros.
+.claude
