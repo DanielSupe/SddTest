@@ -1,0 +1,11 @@
+{
+  "extends": "@app/tsconfig/node.json",
+  "compilerOptions": {
+    // Este archivo es el que usan `typecheck`, ESLint y Vitest: cubre también las pruebas, que no
+    // deben compilarse a `dist`. La emisión real la hace `tsconfig.build.json`.
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false
+  },
+  "include": ["src/**/*", "test/**/*", "vitest.config.ts", "prisma.config.ts"]
+}

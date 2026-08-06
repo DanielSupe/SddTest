@@ -6,6 +6,11 @@ coverage/
 *.tsbuildinfo
 *.log
 
+# Cliente de Prisma: se genera a partir del esquema con `prisma generate`.
+# El `**/` es imprescindible: un patrón con barra en medio se ancla a la raíz del repositorio, y
+# esta carpeta vive dentro de una aplicación del monorepo.
+**/src/generated/
+
 # Entorno: ningún archivo real entra al repositorio, solo las plantillas.
 .env
 .env.*

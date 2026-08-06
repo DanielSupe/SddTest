@@ -1,0 +1,131 @@
+// Esquema de datos de la API.
+//
+// Desde Prisma 7 la URL de conexión no vive aquí: la CLI la toma de `prisma.config.ts` y la
+// aplicación se la pasa al adaptador desde `src/config`. Así el entorno se sigue leyendo en un
+// único sitio.
+//
+// Convenciones:
+// - Los nombres de tabla y columna van en minúsculas con guion bajo, que es lo idiomático en
+//   Postgres y hace legible el visor de la base de datos.
+// - Todas las marcas de tiempo son `timestamptz`: el producto gira alrededor de un calendario y
+//   una fecha sin zona es una fecha ambigua.
+// - Los identificadores son UUID v7, ordenados en el tiempo. A diferencia del v4 aleatorio, las
+//   filas nuevas caen juntas al final del índice en lugar de dispersarse por todo el árbol.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Los dos únicos roles. Coinciden con `ROLES` de `@app/contracts`, que es la fuente de verdad
+/// compartida con el frontend.
+enum Role {
+  admin
+  member
+
+  @@map("role")
+}
+
+enum AccessStatus {
+  active
+  revoked
+
+  @@map("access_status")
+}
+
+/// Una persona con cuenta creada.
+model User {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(member)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions      Session[]
+  grantsCreated AccessGrant[] @relation("GrantedBy")
+
+  @@map("users")
+}
+
+/// Una dirección autorizada a entrar. Existe con independencia de que la cuenta se haya creado o
+/// no: autorizar es el paso previo al registro, y sin autorización no hay registro posible.
+model AccessGrant {
+  id     String       @id @default(uuid(7)) @db.Uuid
+  email  String       @unique
+  status AccessStatus @default(active)
+
+  /// Qué administrador la concedió. Vacío en las direcciones sembradas desde configuración, que
+  /// no las autoriza nadie. Si esa cuenta desaparece, la autorización sobrevive sin autor.
+  grantedById String? @map("granted_by_id") @db.Uuid
+  grantedBy   User?   @relation("GrantedBy", fields: [grantedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  codes RegistrationCode[]
+
+  @@index([status])
+  @@map("access_grants")
+}
+
+/// Un código de un solo uso, que demuestra autorización sin correo electrónico. Sirve para crear
+/// la cuenta y para restablecer la contraseña: el problema que resuelve es el mismo.
+model RegistrationCode {
+  id String @id @default(uuid(7)) @db.Uuid
+
+  grantId String      @map("grant_id") @db.Uuid
+  grant   AccessGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+
+  /// Resumen con clave del código. El valor entregado a la persona no se guarda en ninguna parte:
+  /// quien lea esta tabla no puede reclamar una cuenta pendiente.
+  digest String @unique
+
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([grantId])
+  @@index([expiresAt])
+  @@map("registration_codes")
+}
+
+/// Intentos de acceso fallidos consecutivos, por dirección.
+///
+/// Vive en la base de datos y no en memoria para que reiniciar el servidor no regale a quien está
+/// probando contraseñas un contador a cero. La dirección es la clave: el límite es por cuenta, no
+/// por origen de la petición, porque lo que se protege es la contraseña de una persona concreta.
+model LoginAttempt {
+  email          String    @id
+  failedAttempts Int       @default(0) @map("failed_attempts")
+  firstFailedAt  DateTime  @map("first_failed_at") @db.Timestamptz(3)
+  blockedUntil   DateTime? @map("blocked_until") @db.Timestamptz(3)
+
+  @@index([blockedUntil])
+  @@map("login_attempts")
+}
+
+/// Una sesión abierta. Se borra en cascada al eliminar la cuenta, para que no quede ninguna
+/// credencial válida apuntando a una persona que ya no existe.
+model Session {
+  id String @id @default(uuid(7)) @db.Uuid
+
+  userId String @map("user_id") @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Resumen con clave del valor que viaja en la cookie. El valor en sí nunca se almacena.
+  digest String @unique
+
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}

@@ -15,8 +15,10 @@ Criterios que aplicas por defecto:
   dos frases y sigues adelante.
 - Prefieres la solución simple que ya encaja con el código existente sobre la solución
   ingeniosa que introduce un patrón nuevo.
-- Separas responsabilidades: capa de presentación, capa de lógica de negocio, capa de
-  acceso a datos. La lógica de negocio no conoce HTTP ni el ORM.
+- Separas responsabilidades por módulo, con controlador y servicio. El controlador traduce
+  HTTP: valida la entrada, llama al servicio y da forma a la respuesta. El servicio tiene la
+  lógica y el acceso a datos. Un servicio no recibe `req` ni `res`; un controlador no
+  consulta la base de datos.
 - Manejas errores de forma explícita. Nada de `catch` vacíos ni de errores silenciados.
 - Escribes o actualizas pruebas para lo que cambias.
 

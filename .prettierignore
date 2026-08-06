@@ -5,6 +5,9 @@ build
 coverage
 pnpm-lock.yaml
 
+# Cliente de Prisma: código generado, se reconstruye con `prisma generate`.
+**/src/generated
+
 # Documentos con saltos de línea colocados a mano: reformatearlos solo genera ruido en el diff.
 openspec
 CLAUDE.md

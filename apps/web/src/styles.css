@@ -1,0 +1,105 @@
+@import 'tailwindcss';
+
+/**
+ * Papel azulado frío, tinta índigo y un ámbar de billete.
+ *
+ * El ámbar aparece en un solo sitio a la vez: la acción principal de la pantalla, o el resguardo
+ * del código. Si se reparte, deja de señalar.
+ */
+@theme {
+  --color-paper: #eff1f6;
+  --color-paper-deep: #e4e7f0;
+  --color-paper-edge: #d3d8e6;
+  --color-ink: #1b1a3a;
+  --color-ink-soft: #5a5880;
+  --color-marigold: #e08a18;
+  --color-marigold-deep: #a75f06;
+  --color-sage: #2e7d63;
+  --color-rust: #b23a2e;
+
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* El foco tiene que verse siempre: se navega con teclado más de lo que se cree. */
+  :focus-visible {
+    outline: 2px solid var(--color-marigold-deep);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-marigold);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /**
+   * Perforado vertical: la costura entre el talón y el formulario en las pantallas de acceso.
+   * Es uno de los dos únicos sitios donde aparece este lenguaje.
+   */
+  .perforation-y {
+    background-image: radial-gradient(
+      circle 3px at 50% 50%,
+      var(--color-paper-edge) 99%,
+      transparent 100%
+    );
+    background-size: 100% 14px;
+    background-repeat: repeat-y;
+  }
+
+  /**
+   * Borde superior dentado del resguardo: el otro sitio. Se recorta la propia caja, de modo que
+   * los dientes dejan ver el fondo en lugar de pintarse encima.
+   */
+  .stub-notched {
+    --notch: 7px;
+    --notch-step: 20px;
+    mask-image: radial-gradient(circle var(--notch) at 50% 0, transparent 98%, #000 100%);
+    mask-size: var(--notch-step) 100%;
+    mask-repeat: repeat-x;
+  }
+
+  .tear-in {
+    animation: tear-in 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes tear-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) rotate(-0.6deg);
+    clip-path: inset(0 0 55% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

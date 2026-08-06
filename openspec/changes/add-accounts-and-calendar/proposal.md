@@ -67,8 +67,9 @@ Ninguna. No existen especificaciones previas en `openspec/specs/`.
 
 **Código nuevo** — el repositorio entero. No hay código existente que modificar.
 
-- `apps/api` — servidor Express con TypeScript en cuatro capas: `domain`, `application`,
-  `infrastructure` e `interfaces/http`.
+- `apps/api` — servidor Express con TypeScript, organizado por módulos —`users`, `auth`, `access`,
+  `calendar` y `health`—, cada uno con su controlador, su servicio y sus rutas, sobre una base
+  compartida de configuración, errores, acceso a datos y cripto.
 - `apps/web` — cliente Vite + React + Tailwind.
 - `packages/contracts` — esquemas y tipos compartidos entre ambas aplicaciones.
 
@@ -83,9 +84,10 @@ código de registro y sesión. Los modelos de conversación y mensajes quedan fu
 en Google Cloud con una cuenta de servicio creada y el calendario compartido con su dirección de
 correo otorgándole permiso de escritura.
 
-**Operación** — se introducen tres secretos que nunca se versionan: la clave de la cuenta de
-servicio, el secreto de firma de sesión y el secreto de derivación de códigos. Y un valor de
-configuración sensible: la lista de correos que arrancan como administradores.
+**Operación** — se introducen dos secretos que nunca se versionan: la clave de la cuenta de
+servicio y el secreto de servidor con el que se calculan los resúmenes de las sesiones y de los
+códigos de registro. Y un valor de configuración sensible: la lista de correos que arrancan como
+administradores.
 
 **Riesgos conocidos** — sin verificación por correo, un código de registro filtrado permite
 reclamar una cuenta autorizada; y todos los usuarios comparten el mismo calendario sin aislamiento

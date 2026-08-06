@@ -1,0 +1,56 @@
+# Verificación del monorepo en cada cambio.
+#
+# Las pruebas de servicio corren contra Postgres de verdad —la arquitectura por módulos no tiene
+# capa de repositorio donde poner un doble—, así que la integración continua necesita una base de
+# datos, igual que una máquina de desarrollo.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          # Las mismas credenciales que la plantilla de pruebas versionada. Esta base vive lo que
+          # dura el trabajo y no contiene nada real.
+          POSTGRES_USER: sa
+          POSTGRES_PASSWORD: '12345678'
+          # El arnés crea `calendar_test` por su cuenta, conectándose a la de mantenimiento.
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sa"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Definida en el entorno, gana sobre cualquier archivo local: la CLI de Prisma y el arnés de
+      # pruebas apuntan a la base efímera de este trabajo.
+      DATABASE_URL: postgresql://sa:12345678@localhost:5432/calendar_test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # El cliente de Prisma no se versiona: hay que generarlo antes de comprobar tipos o compilar.
+      - run: pnpm --filter @app/api exec prisma generate
+
+      - run: pnpm verify

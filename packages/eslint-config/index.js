@@ -48,6 +48,8 @@ export function createEslintConfig({ tsconfigRootDir }) {
         '**/build/**',
         '**/.turbo/**',
         '**/coverage/**',
+        // Cliente de Prisma: código generado, no lo escribimos nosotros.
+        '**/src/generated/**',
       ],
     },
 
@@ -91,7 +93,7 @@ export function createEslintConfig({ tsconfigRootDir }) {
 
     // Los scripts de mantenimiento escriben en la salida estándar por diseño: no tienen logger.
     {
-      files: ['scripts/**'],
+      files: ['**/scripts/**'],
       rules: {
         'no-console': 'off',
       },

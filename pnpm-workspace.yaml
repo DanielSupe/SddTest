@@ -1,3 +1,11 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+# pnpm no ejecuta scripts de instalación salvo que se autoricen aquí, uno a uno.
+# `esbuild` coloca el binario de su plataforma; sin él, Vitest no arranca.
+# `prisma` y `@prisma/engines` descargan el motor de consultas y generan el cliente.
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
